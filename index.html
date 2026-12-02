@@ -3,910 +3,250 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Attendance Camera V3 — Complete Upgrade</title>
+<title>Attendance Camera — Accurate Automatic Scan</title>
 <style>
-:root{
-  color-scheme:light;
-  --page:#f3f6fc;--surface:#ffffff;--surface-2:#f7f9fd;--text:#17243a;
-  --muted:#66758c;--line:#e2e8f1;--accent:#2563eb;--accent-2:#06b6d4;
-  --accent-soft:#eaf2ff;--success:#0f9f6e;--danger:#c43d4b;
-  --shadow:0 24px 70px rgba(24,42,75,.10);
-}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --page:#08111f;--surface:#101c2e;--surface-2:#142238;--text:#edf4ff;
-  --muted:#9aabc2;--line:rgba(180,199,225,.14);--accent:#60a5fa;--accent-2:#22d3ee;
-  --accent-soft:rgba(59,130,246,.14);--success:#34d399;--danger:#fb7185;
-  --shadow:0 24px 70px rgba(0,0,0,.32);
-}
+:root{color-scheme:light}
 *{box-sizing:border-box}
-html{min-height:100%;background:var(--page)}
-body{
-  min-height:100vh;margin:0;padding:clamp(16px,3vw,36px);
-  color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  background:
-    radial-gradient(ellipse at 12% 0%,rgba(37,99,235,.10),transparent 35%),
-    radial-gradient(ellipse at 92% 8%,rgba(6,182,212,.09),transparent 30%),var(--page);
-  transition:background .25s ease,color .25s ease;
-}
-button{font:inherit}
-.shell{width:min(1040px,100%);margin:0 auto}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand-mark{
-  width:44px;height:44px;display:grid;place-items:center;border-radius:14px;
-  color:white;font-size:20px;font-weight:850;letter-spacing:-1px;
-  background:linear-gradient(135deg,#2563eb,#06b6d4);box-shadow:0 8px 22px rgba(37,99,235,.25)
-}
-.brand-copy strong{display:block;font-size:14px;letter-spacing:.11em;text-transform:uppercase}
-.brand-copy span{display:block;color:var(--muted);font-size:12px}
-.theme-switch{
-  display:flex;align-items:center;gap:3px;padding:4px;border:1px solid var(--line);
-  border-radius:999px;background:var(--surface);box-shadow:0 4px 14px rgba(20,40,70,.04)
-}
-.theme-switch button{
-  border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:999px;
-  font-size:12px;font-weight:700;cursor:pointer;transition:all .2s ease
-}
-.theme-switch button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
-.theme-switch button:focus-visible,.action-btn:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px}
-.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);gap:20px;align-items:start}
-.panel{
-  min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:24px;
-  box-shadow:var(--shadow);overflow:hidden;transition:background .25s ease,border-color .25s ease
-}
-.panel-head{padding:24px 26px 18px}
-.eyebrow{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-.live-dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 0 4px color-mix(in srgb,var(--success) 14%,transparent)}
-h1{margin:9px 0 6px;font-size:clamp(25px,3.5vw,34px);line-height:1.12;letter-spacing:-.045em}
-.intro{max-width:620px;margin:0;color:var(--muted);font-size:14px}
-.camera-stage{padding:0 26px 20px}
-.video-wrap{
-  position:relative;isolation:isolate;overflow:hidden;min-height:280px;
-  background:#07111f;border:1px solid rgba(255,255,255,.12);border-radius:20px;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)
-}
-.video-wrap:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(3,10,20,.28),transparent 28%,transparent 70%,rgba(3,10,20,.35))}
-video{display:block;width:100%;height:clamp(280px,52vw,510px);max-height:62vh;min-height:280px;object-fit:cover;transform:scaleX(-1)}
-#guide{
-  position:absolute;z-index:2;inset:10% 26%;border:2px solid rgba(255,255,255,.78);
-  border-radius:48%;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.20),0 0 24px rgba(34,211,238,.10);
-  transition:border-color .2s ease,box-shadow .2s ease
-}
-.video-wrap.is-ready #guide{border-color:#34d399;box-shadow:0 0 0 999px rgba(0,0,0,.16),0 0 28px rgba(52,211,153,.28)}
-.camera-overlay{position:absolute;z-index:3;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.camera-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(255,255,255,.18);
-  border-radius:999px;background:rgba(5,14,28,.55);backdrop-filter:blur(12px);color:#f5f9ff;font-size:11px;font-weight:700}
-.camera-chip .dot{width:6px;height:6px;border-radius:50%;background:#fbbf24}
-.status-row{display:flex;align-items:flex-start;gap:11px;padding:15px 16px;margin-top:15px;
-  border:1px solid var(--line);border-radius:15px;background:var(--surface-2);min-height:72px}
-.status-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:900}
-.notice{flex:1;min-width:0;color:var(--text);font-size:13px;font-weight:600;padding-top:3px}
-.notice.error{color:var(--danger)}
-.progress-meta{display:flex;justify-content:space-between;gap:12px;margin:15px 1px 7px;color:var(--muted);font-size:11px;font-weight:700}
-.progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden}
-#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px;transition:width .18s ease}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.action-btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:46px;padding:0 18px;
-  border:1px solid transparent;border-radius:13px;font-weight:750;font-size:13px;cursor:pointer;
-  transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
-.action-btn:hover:not(:disabled){transform:translateY(-2px)}
-.action-btn:active:not(:disabled){transform:translateY(0)}
-.action-btn:disabled{opacity:.45;cursor:not-allowed}
-.primary{color:#fff;background:linear-gradient(135deg,#2563eb,#087eae);box-shadow:0 8px 20px rgba(37,99,235,.20)}
-.primary:hover:not(:disabled){box-shadow:0 12px 26px rgba(37,99,235,.28)}
-.secondary{color:var(--text);background:var(--surface);border-color:var(--line)}
-.side-panel{padding:22px}
-.side-title{margin:0 0 14px;font-size:14px;letter-spacing:-.01em}
-.step-list{display:grid;gap:14px;margin:0;padding:0;list-style:none}
-.step{display:flex;gap:11px;align-items:flex-start}
-.step-number{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:9px;
-  background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:850}
-.step strong{display:block;font-size:12px;margin:1px 0 2px}
-.step span{display:block;color:var(--muted);font-size:11px;line-height:1.45}
-.side-divider{height:1px;background:var(--line);margin:20px 0}
-.tip-card{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
-.tip-card strong{display:flex;align-items:center;gap:7px;font-size:12px;margin-bottom:5px}
-.tip-card p{margin:0;color:var(--muted);font-size:11px}
-.privacy-note{display:flex;gap:9px;margin-top:15px;color:var(--muted);font-size:11px;line-height:1.5}
-.privacy-note svg{flex:0 0 16px;margin-top:1px}
-.footer{padding:18px 4px 0;text-align:center;color:var(--muted);font-size:11px}
-@media(max-width:760px){
-  body{padding:14px}.layout{grid-template-columns:1fr;gap:14px}
-  .panel-head{padding:21px 18px 16px}.camera-stage{padding:0 18px 19px}
-  .side-panel{padding:19px}.side-panel .step-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-  .step{display:block}.step-number{margin-bottom:7px}
-}
-@media(max-width:480px){
-  .topbar{align-items:flex-start}.brand-mark{width:39px;height:39px;border-radius:12px}
-  .theme-switch button{padding:7px 8px;font-size:11px}
-  .video-wrap{min-height:250px}video{height:58vh;min-height:250px}
-  #guide{inset:9% 20%}.camera-chip{font-size:10px;padding:6px 8px}
-  .actions{display:grid;grid-template-columns:1fr 1fr}.action-btn{padding:0 10px}
-  .side-panel .step-list{grid-template-columns:1fr}
-  .step{display:flex}.step-number{margin:0}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
+body{font:16px/1.5 Arial,sans-serif;max-width:760px;margin:0 auto;padding:20px;background:#f3f6fa;color:#182638}
+main{background:#fff;border:1px solid #dce4ed;border-radius:16px;padding:20px;box-shadow:0 8px 28px rgba(24,38,56,.06)}
+h1{margin-top:0}
+.video-wrap{position:relative;background:#101820;border-radius:12px;overflow:hidden}
+video{display:block;width:100%;max-height:65vh;min-height:240px;object-fit:cover;transform:scaleX(-1)}
+#guide{position:absolute;inset:10% 18%;border:2px solid rgba(255,255,255,.8);border-radius:48%;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.08)}
+button{border:0;border-radius:9px;padding:12px 16px;font-weight:700;cursor:pointer;margin:8px 8px 0 0}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#1769aa;color:white}.secondary{background:#e8f1f8;color:#164c79}
+.notice{padding:12px;border-radius:9px;background:#e8f1f8;min-height:48px}
+.error{background:#fff0f0;color:#8d252c}
+.actions{display:flex;flex-wrap:wrap}
+small{color:#65758b}
+.progress{height:6px;background:#e5edf4;border-radius:99px;overflow:hidden;margin-top:10px}
+#progressBar{height:100%;width:0;background:#1769aa;transition:width .15s}
+.tips{padding-left:20px;color:#52647a}
 </style>
 </head>
-<body>
-<div class="shell">
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">A</div>
-      <div class="brand-copy"><strong>Workforce · HRMS</strong><span>Secure attendance verification</span></div>
-    </div>
-    <div class="theme-switch" role="group" aria-label="Choose appearance">
-      <button type="button" data-theme-choice="light" aria-pressed="false" title="Light theme">☀ Light</button>
-      <button type="button" data-theme-choice="dark" aria-pressed="false" title="Dark theme">☾ Dark</button>
-      <button type="button" data-theme-choice="system" aria-pressed="true" title="Use system theme">Auto</button>
-    </div>
-  </header>
-
-  <div class="layout">
-    <main class="panel">
-      <section class="panel-head">
-        <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Biometric check-in</div>
-        <h1>Attendance camera</h1>
-        <p class="intro">Position your face inside the guide. The scanner checks visibility, image clarity and stability before taking your photo automatically.</p>
-      </section>
-
-      <section class="camera-stage" aria-label="Camera scanner">
-        <div class="video-wrap" id="videoWrap">
-          <video id="video" autoplay muted playsinline aria-label="Live camera preview"></video>
-          <div id="guide" aria-hidden="true"></div>
-          <div class="camera-overlay" aria-hidden="true">
-            <span class="camera-chip"><span class="dot"></span> CAMERA PREVIEW</span>
-            <span class="camera-chip">AUTO SCAN</span>
-          </div>
-        </div>
-
-        <div class="status-row">
-          <div class="status-icon" aria-hidden="true">◎</div>
-          <div id="status" class="notice" role="status" aria-live="polite">Choose Start Camera to grant camera access. No capture button is needed.</div>
-        </div>
-
-        <div class="progress-meta"><span>Face stability</span><span id="progressLabel">Waiting for camera</span></div>
-        <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
-
-        <div class="actions">
-          <button class="action-btn primary" id="start" type="button"><span aria-hidden="true">◉</span> Start camera</button>
-          <button class="action-btn secondary" id="stop" type="button" disabled><span aria-hidden="true">Ⅱ</span> Stop camera</button>
-        </div>
-      </section>
-    </main>
-
-    <aside class="panel side-panel">
-      <h2 class="side-title">How to get a good scan</h2>
-      <ol class="step-list">
-        <li class="step"><div class="step-number">01</div><div><strong>Face the camera</strong><span>Look directly at the lens and keep your full face visible.</span></div></li>
-        <li class="step"><div class="step-number">02</div><div><strong>Find even lighting</strong><span>Avoid strong backlight, shadows and direct glare.</span></div></li>
-        <li class="step"><div class="step-number">03</div><div><strong>Hold still briefly</strong><span>Keep your face inside the guide until the scan completes.</span></div></li>
-      </ol>
-      <div class="side-divider"></div>
-      <div class="tip-card">
-        <strong><span aria-hidden="true">✦</span> Helpful tip</strong>
-        <p>Move slightly closer if your face appears too small. Remove anything that blocks the camera's view of your face.</p>
-      </div>
-      <div class="privacy-note">
-        <span aria-hidden="true">🔒</span>
-        <span>The image is sent to the attendance tab that opened this page. This scanner does not upload the photo to its own server. Blink checks provide basic spoof resistance, not guaranteed liveness detection. The attendance page can optionally acknowledge receipt.</span>
-      </div>
-    </aside>
-  </div>
-  <footer class="footer">Attendance verification · V3 Complete Upgrade · Keep this tab open until the scan is complete</footer>
+<body><main>
+<h1>Attendance Camera</h1>
+<p>Center your face in the guide and hold still. The scanner checks that one face is visible, sufficiently large, well-lit, and stable before capturing.</p>
+<div class="video-wrap">
+  <video id="video" autoplay muted playsinline></video>
+  <div id="guide" aria-hidden="true"></div>
 </div>
-
+<div id="status" class="notice" role="status" aria-live="polite">Choose Start Camera to grant camera access. No capture button is needed.</div>
+<div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+<div class="actions">
+  <button class="primary" id="start" type="button">Start Camera</button>
+  <button class="secondary" id="stop" type="button" disabled>Stop Camera</button>
+</div>
+<ul class="tips">
+  <li>Face the camera directly and remove anything covering your face.</li>
+  <li>Use even lighting; avoid strong backlighting and shadows.</li>
+  <li>Keep your face inside the oval and hold still until capture.</li>
+</ul>
+<p><small>Keep the attendance tab open. The image is sent directly to the tab that opened this page; this GitHub Pages site does not upload it to a server. This scanner does not perform liveness detection.</small></p>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <script>
-
 'use strict';
+const video=document.getElementById('video');
+const statusEl=document.getElementById('status');
+const startBtn=document.getElementById('start');
+const stopBtn=document.getElementById('stop');
+const progressBar=document.getElementById('progressBar');
 
-/*
- * Attendance Camera V3
- * Phase 1: positioning, quality, stability, camera reliability
- * Phase 2: blink challenge, origin/source validation, optional ACK handshake
- * Phase 3: premium UI/theme/status integration (retained from V2 Phase 3)
- * Phase 4: camera selection, model caching, dual image payload, diagnostics
- *
- * Compatibility: keeps type "attendance-camera-capture" and imageDataUrl.
- * The parent HRMS may optionally acknowledge with:
- * {type:"attendance-camera-capture-ack", requestId, accepted:true|false, message?}
- */
+const modelBase='https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights';
+const REQUIRED_STABLE_FRAMES=8;
+const SCAN_INTERVAL_MS=160;
+const MIN_FACE_WIDTH=120;
+const MIN_FACE_HEIGHT=120;
+const MIN_DETECTION_SCORE=0.62;
+const MAX_CENTER_MOVEMENT=0.055;
+const MIN_BOX_IOU=0.72;
 
-const video = document.getElementById('video');
-const statusEl = document.getElementById('status');
-const startBtn = document.getElementById('start');
-const stopBtn = document.getElementById('stop');
-const progressBar = document.getElementById('progressBar');
-const videoWrap = document.getElementById('videoWrap');
-const progressLabel = document.getElementById('progressLabel');
+let stream=null, scanning=false, sent=false, loopBusy=false;
+let stableFrames=0, previousBox=null, scanTimer=null, captureCanvas=null;
 
-const modelBase = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights';
-const REQUIRED_STABLE_MS = 1200;
-const SCAN_INTERVAL_MS = 180;
-const MIN_FACE_WIDTH = 120;
-const MIN_FACE_HEIGHT = 120;
-const MIN_DETECTION_SCORE = 0.62;
-const MAX_CENTER_MOVEMENT = 0.045;
-const MIN_BOX_IOU = 0.70;
-const MAX_FACE_YAW_RATIO = 0.38;
-const ACK_TIMEOUT_MS = 8000;
-const BLINK_EAR_OPEN = 0.19;
-const BLINK_EAR_CLOSED = 0.155;
-const MAX_CAPTURE_WIDTH = 1600;
-const JPEG_QUALITY = 0.90;
-
-let stream = null;
-let scanning = false;
-let sent = false;
-let loopBusy = false;
-let scanTimer = null;
-let scanSession = 0;
-let stableSince = 0;
-let previousBox = null;
-let previousBoxTime = 0;
-let modelPromise = null;
-let ackTimer = null;
-let pendingCaptureId = null;
-let selectedDeviceId = '';
-let activeTrack = null;
-let blinkState = 'waiting-open';
-let blinkCompleted = false;
-let blinkStartedAt = 0;
-let currentDetections = null;
-let cameraDevices = [];
-
-let attendanceOrigin = '';
-try { attendanceOrigin = new URL(document.referrer).origin; } catch (_) {}
-
-function status(message, error = false) {
-  statusEl.textContent = message;
-  statusEl.className = 'notice' + (error ? ' error' : '');
-  const icon = statusEl.parentElement && statusEl.parentElement.querySelector('.status-icon');
-  if (icon) icon.textContent = error ? '!' : '◎';
+function status(message,error=false){
+  statusEl.textContent=message;
+  statusEl.className='notice'+(error?' error':'');
 }
-
-function setProgress(percent, label) {
-  const safe = Math.max(0, Math.min(100, percent));
-  progressBar.style.width = safe + '%';
-  if (progressLabel) progressLabel.textContent = label || (safe ? Math.round(safe) + '% stable' : 'Waiting for face');
+function setProgress(){
+  progressBar.style.width=Math.min(100,stableFrames/REQUIRED_STABLE_FRAMES*100)+'%';
 }
-
-function resetStability() {
-  stableSince = 0;
-  previousBox = null;
-  previousBoxTime = 0;
-  setProgress(0, 'Waiting for face');
+function resetStability(){
+  stableFrames=0;
+  previousBox=null;
+  setProgress();
 }
-
-function invalidateSession() {
-  scanSession++;
-  scanning = false;
-  if (scanTimer !== null) {
-    clearTimeout(scanTimer);
-    scanTimer = null;
+function stop(){
+  scanning=false;
+  if(scanTimer!==null){clearTimeout(scanTimer);scanTimer=null;}
+  if(stream) stream.getTracks().forEach(track=>track.stop());
+  stream=null;
+  video.srcObject=null;
+  stopBtn.disabled=true;
+  startBtn.disabled=false;
+  loopBusy=false;
+}
+function intersectionOverUnion(a,b){
+  const left=Math.max(a.x,b.x), top=Math.max(a.y,b.y);
+  const right=Math.min(a.x+a.width,b.x+b.width);
+  const bottom=Math.min(a.y+a.height,b.y+b.height);
+  const intersection=Math.max(0,right-left)*Math.max(0,bottom-top);
+  const union=a.width*a.height+b.width*b.height-intersection;
+  return union>0?intersection/union:0;
+}
+function faceIsStable(box){
+  if(!previousBox){previousBox=box;stableFrames=1;return true;}
+  const oldCenterX=previousBox.x+previousBox.width/2;
+  const oldCenterY=previousBox.y+previousBox.height/2;
+  const newCenterX=box.x+box.width/2;
+  const newCenterY=box.y+box.height/2;
+  const movement=Math.hypot(newCenterX-oldCenterX,newCenterY-oldCenterY)/Math.max(video.videoWidth,video.videoHeight);
+  const sizeChange=Math.abs(box.width-previousBox.width)/Math.max(previousBox.width,1);
+  const overlap=intersectionOverUnion(previousBox,box);
+  const stable=movement<=MAX_CENTER_MOVEMENT && sizeChange<=0.18 && overlap>=MIN_BOX_IOU;
+  if(stable) stableFrames++;
+  else stableFrames=1;
+  previousBox=box;
+  return stable;
+}
+function assessFaceImage(box){
+  const canvas=document.createElement('canvas');
+  const width=96,height=96;
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(video,box.x,box.y,box.width,box.height,0,0,width,height);
+  const pixels=ctx.getImageData(0,0,width,height).data;
+  let luminance=0;
+  for(let i=0;i<pixels.length;i+=4){
+    luminance+=0.2126*pixels[i]+0.7152*pixels[i+1]+0.0722*pixels[i+2];
   }
-  if (ackTimer !== null) {
-    clearTimeout(ackTimer);
-    ackTimer = null;
+  luminance/=width*height;
+  if(luminance<48) return {ok:false,message:'Your face is too dark. Move to a brighter, evenly lit area.'};
+  if(luminance>220) return {ok:false,message:'Lighting is too bright. Avoid direct light on your face.'};
+
+  // Estimate sharpness from the variance of a simple grayscale Laplacian.
+  const gray=new Float32Array(width*height);
+  for(let p=0,j=0;p<gray.length;p++,j+=4){
+    gray[p]=0.2126*pixels[j]+0.7152*pixels[j+1]+0.0722*pixels[j+2];
   }
-  pendingCaptureId = null;
-  loopBusy = false;
-}
-
-function stopCamera(updateStatus = false) {
-  invalidateSession();
-  if (stream) stream.getTracks().forEach(track => track.stop());
-  stream = null;
-  activeTrack = null;
-  video.srcObject = null;
-  if (videoWrap) videoWrap.classList.remove('is-ready');
-  stopBtn.disabled = true;
-  startBtn.disabled = false;
-  if (updateStatus) status('Camera stopped.');
-}
-
-function getIoU(a, b) {
-  const left = Math.max(a.x, b.x);
-  const top = Math.max(a.y, b.y);
-  const right = Math.min(a.x + a.width, b.x + b.width);
-  const bottom = Math.min(a.y + a.height, b.y + b.height);
-  const intersection = Math.max(0, right - left) * Math.max(0, bottom - top);
-  const union = a.width * a.height + b.width * b.height - intersection;
-  return union > 0 ? intersection / union : 0;
-}
-
-function getGuideBoundsInVideoPixels() {
-  // Translate the visible oval from CSS coordinates into source-video coordinates,
-  // accounting for object-fit: cover cropping.
-  const rect = video.getBoundingClientRect();
-  const guide = document.getElementById('guide');
-  const guideRect = guide.getBoundingClientRect();
-  const vw = video.videoWidth;
-  const vh = video.videoHeight;
-  if (!vw || !vh || !rect.width || !rect.height) return null;
-
-  const scale = Math.max(rect.width / vw, rect.height / vh);
-  const renderedW = vw * scale;
-  const renderedH = vh * scale;
-  const cropX = (renderedW - rect.width) / 2;
-  const cropY = (renderedH - rect.height) / 2;
-
-  const left = ((guideRect.left - rect.left) + cropX) / scale;
-  const top = ((guideRect.top - rect.top) + cropY) / scale;
-  const right = ((guideRect.right - rect.left) + cropX) / scale;
-  const bottom = ((guideRect.bottom - rect.top) + cropY) / scale;
-  return {
-    left: Math.max(0, left),
-    top: Math.max(0, top),
-    right: Math.min(vw, right),
-    bottom: Math.min(vh, bottom)
-  };
-}
-
-function facePositionIsValid(box) {
-  const guide = getGuideBoundsInVideoPixels();
-  if (!guide) return { ok: false, message: 'Camera is still adjusting. Hold on a moment.' };
-
-  const cx = box.x + box.width / 2;
-  const cy = box.y + box.height / 2;
-  const nx = (cx - (guide.left + guide.right) / 2) / Math.max(1, (guide.right - guide.left) / 2);
-  const ny = (cy - (guide.top + guide.bottom) / 2) / Math.max(1, (guide.bottom - guide.top) / 2);
-  const centerInside = (nx * nx + ny * ny) <= 0.45;
-  const faceInside =
-    box.x >= guide.left + (guide.right - guide.left) * 0.04 &&
-    box.y >= guide.top + (guide.bottom - guide.top) * 0.025 &&
-    box.x + box.width <= guide.right - (guide.right - guide.left) * 0.04 &&
-    box.y + box.height <= guide.bottom - (guide.bottom - guide.top) * 0.025;
-
-  if (!centerInside || !faceInside) {
-    return { ok: false, message: 'Center your full face inside the oval guide.' };
-  }
-  return { ok: true };
-}
-
-function estimateFaceAngle(landmarks) {
-  // Approximate yaw from nose position relative to eye corners.
-  // This is a lightweight pose heuristic, not a clinical or biometric pose estimator.
-  try {
-    const leftEye = landmarks.getLeftEye();
-    const rightEye = landmarks.getRightEye();
-    const nose = landmarks.getNose();
-    const eyeMidX = (
-      leftEye.reduce((sum, p) => sum + p.x, 0) / leftEye.length +
-      rightEye.reduce((sum, p) => sum + p.x, 0) / rightEye.length
-    ) / 2;
-    const eyeSpan = Math.abs(
-      rightEye.reduce((sum, p) => sum + p.x, 0) / rightEye.length -
-      leftEye.reduce((sum, p) => sum + p.x, 0) / leftEye.length
-    );
-    const noseX = nose.reduce((sum, p) => sum + p.x, 0) / nose.length;
-    return eyeSpan > 0 ? Math.abs(noseX - eyeMidX) / eyeSpan : 1;
-  } catch (_) {
-    return null;
-  }
-}
-
-function eyeAspectRatio(points) {
-  if (!points || points.length < 6) return null;
-  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const vertical = (d(points[1], points[5]) + d(points[2], points[4])) / 2;
-  const horizontal = d(points[0], points[3]);
-  return horizontal > 0 ? vertical / horizontal : null;
-}
-
-function updateBlinkChallenge(landmarks) {
-  const left = eyeAspectRatio(landmarks.getLeftEye());
-  const right = eyeAspectRatio(landmarks.getRightEye());
-  if (left === null || right === null) return false;
-  const ear = (left + right) / 2;
-
-  if (blinkState === 'waiting-open') {
-    if (ear > BLINK_EAR_OPEN) blinkState = 'waiting-closed';
-  } else if (blinkState === 'waiting-closed') {
-    if (ear < BLINK_EAR_CLOSED) blinkState = 'waiting-reopen';
-  } else if (blinkState === 'waiting-reopen') {
-    if (ear > BLINK_EAR_OPEN) {
-      blinkCompleted = true;
-      blinkState = 'complete';
+  let sum=0,sumSq=0,count=0;
+  for(let y=1;y<height-1;y++){
+    for(let x=1;x<width-1;x++){
+      const p=y*width+x;
+      const lap=4*gray[p]-gray[p-1]-gray[p+1]-gray[p-width]-gray[p+width];
+      sum+=lap;sumSq+=lap*lap;count++;
     }
   }
-  return blinkCompleted;
+  const variance=sumSq/count-(sum/count)*(sum/count);
+  if(variance<22) return {ok:false,message:'Your face looks blurry. Hold still and improve the lighting.'};
+  return {ok:true};
 }
-
-function assessFaceImage(box) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 96;
-  canvas.height = 96;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return { ok: false, message: 'Image quality check is unavailable. Please retry.' };
-
-  try {
-    ctx.drawImage(video, box.x, box.y, box.width, box.height, 0, 0, 96, 96);
-    const pixels = ctx.getImageData(0, 0, 96, 96).data;
-    let sum = 0;
-    let sumSq = 0;
-    let dark = 0;
-    let bright = 0;
-    const gray = new Float32Array(96 * 96);
-
-    for (let p = 0, j = 0; p < gray.length; p++, j += 4) {
-      const y = 0.2126 * pixels[j] + 0.7152 * pixels[j + 1] + 0.0722 * pixels[j + 2];
-      gray[p] = y;
-      sum += y;
-      sumSq += y * y;
-      if (y < 12) dark++;
-      if (y > 245) bright++;
-    }
-
-    const mean = sum / gray.length;
-    const contrast = Math.sqrt(Math.max(0, sumSq / gray.length - mean * mean));
-    if (mean < 45) return { ok: false, message: 'Your face is too dark. Move to brighter, even lighting.' };
-    if (mean > 222) return { ok: false, message: 'Lighting is too bright. Avoid direct glare.' };
-    if (contrast < 12) return { ok: false, message: 'The image has low contrast. Adjust the lighting.' };
-    if (dark / gray.length > 0.45 || bright / gray.length > 0.45) {
-      return { ok: false, message: 'Too much shadow or glare. Adjust your lighting.' };
-    }
-
-    // Variance of a simple grayscale Laplacian as a blur estimate.
-    let lapSum = 0;
-    let lapSq = 0;
-    let count = 0;
-    for (let y = 1; y < 95; y++) {
-      for (let x = 1; x < 95; x++) {
-        const i = y * 96 + x;
-        const lap = 4 * gray[i] - gray[i - 1] - gray[i + 1] - gray[i - 96] - gray[i + 96];
-        lapSum += lap;
-        lapSq += lap * lap;
-        count++;
-      }
-    }
-    const variance = lapSq / count - Math.pow(lapSum / count, 2);
-    if (variance < 20) return { ok: false, message: 'Your face looks blurry. Hold still and improve the lighting.' };
-    return { ok: true };
-  } catch (_) {
-    return { ok: false, message: 'Could not assess image quality. Please reposition and retry.' };
-  }
+async function sendCapture(box){
+  const maxWidth=1280;
+  const scale=Math.min(1,maxWidth/video.videoWidth);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(video.videoWidth*scale);
+  canvas.height=Math.round(video.videoHeight*scale);
+  const ctx=canvas.getContext('2d');
+  if(!ctx) throw new Error('Could not prepare the camera image.');
+  // Send the unmirrored camera image; mirroring is only for the on-screen preview.
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  const imageDataUrl=canvas.toDataURL('image/jpeg',0.90);
+  if(!window.opener||window.opener.closed) throw new Error('The original attendance tab is not available. Reopen this camera page using Start Face Scan from the attendance app.');
+  let targetOrigin='';
+  try{targetOrigin=new URL(document.referrer).origin;}catch(e){}
+  if(!targetOrigin||targetOrigin==='null') throw new Error('Could not verify the attendance tab. Reopen this page from the attendance app.');
+  window.opener.postMessage({type:'attendance-camera-capture',imageDataUrl},targetOrigin);
+  sent=true;
+  stop();
+  status('Photo sent to the attendance tab. Return there to review the employee match.');
 }
-
-async function ensureModelsLoaded() {
-  if (!window.faceapi) throw new Error('Face detection library did not load. Check internet access or CDN restrictions.');
-  if (!modelPromise) {
-    modelPromise = Promise.all([
-      faceapi.nets.ssdMobilenetv1.loadFromUri(modelBase),
-      faceapi.nets.faceLandmark68TinyNet.loadFromUri(modelBase)
-    ]).catch(error => {
-      modelPromise = null;
-      throw error;
-    });
-  }
-  await modelPromise;
-}
-
-function makeId() {
-  if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
-  return 'capture-' + Date.now() + '-' + Math.random().toString(36).slice(2);
-}
-
-function buildImagePayload(box) {
-  const vw = video.videoWidth;
-  const vh = video.videoHeight;
-  const scale = Math.min(1, MAX_CAPTURE_WIDTH / vw);
-  const fullCanvas = document.createElement('canvas');
-  fullCanvas.width = Math.round(vw * scale);
-  fullCanvas.height = Math.round(vh * scale);
-  const fullCtx = fullCanvas.getContext('2d');
-  if (!fullCtx) throw new Error('Could not prepare the camera image.');
-
-  // Unmirrored image, matching the original camera transmission behavior.
-  fullCtx.drawImage(video, 0, 0, fullCanvas.width, fullCanvas.height);
-  const imageDataUrl = fullCanvas.toDataURL('image/jpeg', JPEG_QUALITY);
-
-  const padX = box.width * 0.18;
-  const padY = box.height * 0.22;
-  const cropX = Math.max(0, box.x - padX);
-  const cropY = Math.max(0, box.y - padY);
-  const cropW = Math.min(vw - cropX, box.width + padX * 2);
-  const cropH = Math.min(vh - cropY, box.height + padY * 2);
-  const cropCanvas = document.createElement('canvas');
-  const cropScale = Math.min(1, 900 / Math.max(cropW, cropH));
-  cropCanvas.width = Math.max(1, Math.round(cropW * cropScale));
-  cropCanvas.height = Math.max(1, Math.round(cropH * cropScale));
-  const cropCtx = cropCanvas.getContext('2d');
-  if (!cropCtx) throw new Error('Could not prepare the face crop.');
-  cropCtx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropCanvas.width, cropCanvas.height);
-
-  return {
-    imageDataUrl,
-    faceCropDataUrl: cropCanvas.toDataURL('image/jpeg', 0.92),
-    imageWidth: fullCanvas.width,
-    imageHeight: fullCanvas.height,
-    faceCropWidth: cropCanvas.width,
-    faceCropHeight: cropCanvas.height
-  };
-}
-
-function handleCaptureAck(event) {
-  if (!pendingCaptureId || !window.opener || event.source !== window.opener) return;
-  if (!attendanceOrigin || event.origin !== attendanceOrigin) return;
-  const data = event.data;
-  if (!data || data.type !== 'attendance-camera-capture-ack' || data.requestId !== pendingCaptureId) return;
-
-  if (ackTimer !== null) {
-    clearTimeout(ackTimer);
-    ackTimer = null;
-  }
-  const accepted = data.accepted !== false;
-  pendingCaptureId = null;
-  sent = true;
-  stopCamera(false);
-  if (accepted) {
-    status('Attendance tab confirmed receipt. Return there to review the employee match.');
-  } else {
-    status('The attendance tab rejected the photo: ' + (data.message || 'Please retry.'), true);
-  }
-}
-
-window.addEventListener('message', handleCaptureAck);
-
-async function sendCapture(box, sessionAtCapture) {
-  if (!window.opener || window.opener.closed) {
-    throw new Error('The original attendance tab is not available. Reopen this page from the attendance app.');
-  }
-  if (!attendanceOrigin || attendanceOrigin === 'null') {
-    throw new Error('Could not verify the attendance tab origin. Reopen this page from the attendance app.');
-  }
-  if (sessionAtCapture !== scanSession) return;
-
-  const payload = buildImagePayload(box);
-  const requestId = makeId();
-  pendingCaptureId = requestId;
-
-  // Backward compatibility: existing receiver can continue reading imageDataUrl.
-  // New receiver can additionally use faceCropDataUrl and dimensions.
-  window.opener.postMessage({
-    type: 'attendance-camera-capture',
-    imageDataUrl: payload.imageDataUrl,
-    faceCropDataUrl: payload.faceCropDataUrl,
-    imageWidth: payload.imageWidth,
-    imageHeight: payload.imageHeight,
-    faceCropWidth: payload.faceCropWidth,
-    faceCropHeight: payload.faceCropHeight,
-    requestId
-  }, attendanceOrigin);
-
-  status('Photo sent securely. Waiting for the attendance tab to confirm receipt…');
-  ackTimer = setTimeout(() => {
-    if (pendingCaptureId !== requestId) return;
-    pendingCaptureId = null;
-    sent = true;
-    stopCamera(false);
-    status('Photo sent, but the attendance tab did not confirm receipt. Check the attendance page; its receiver may need the optional acknowledgment update.', true);
-  }, ACK_TIMEOUT_MS);
-}
-
-function updateBlinkPrompt() {
-  if (blinkCompleted) return;
-  const elapsed = Date.now() - blinkStartedAt;
-  if (elapsed > 30000) {
-    blinkState = 'waiting-open';
-    blinkStartedAt = Date.now();
-    status('Blink check timed out. Look at the camera and blink once naturally.');
-    return;
-  }
-  if (blinkState === 'waiting-open') status('Look at the camera with both eyes visible.');
-  else if (blinkState === 'waiting-closed') status('Blink once naturally.');
-  else if (blinkState === 'waiting-reopen') status('Open your eyes again to complete the blink check.');
-}
-
-function updateStability(box) {
-  const now = performance.now();
-  if (!previousBox) {
-    previousBox = box;
-    previousBoxTime = now;
-    stableSince = now;
-    return;
-  }
-  const oldCx = previousBox.x + previousBox.width / 2;
-  const oldCy = previousBox.y + previousBox.height / 2;
-  const newCx = box.x + box.width / 2;
-  const newCy = box.y + box.height / 2;
-  const movement = Math.hypot(newCx - oldCx, newCy - oldCy) / Math.max(video.videoWidth, video.videoHeight);
-  const sizeChange = Math.abs(box.width - previousBox.width) / Math.max(previousBox.width, 1);
-  const overlap = getIoU(previousBox, box);
-  const stable = movement <= MAX_CENTER_MOVEMENT && sizeChange <= 0.18 && overlap >= MIN_BOX_IOU;
-
-  if (!stable) stableSince = now;
-  previousBox = box;
-  previousBoxTime = now;
-}
-
-async function scanLoop(session) {
-  if (!scanning || sent || loopBusy || session !== scanSession) return;
-  loopBusy = true;
-  try {
-    if (video.readyState < 2 || !video.videoWidth || !window.faceapi) return;
-
-    const options = new faceapi.SsdMobilenetv1Options({
-      minConfidence: MIN_DETECTION_SCORE,
-      maxResults: 3
-    });
-    const detections = await faceapi.detectAllFaces(video, options).withFaceLandmarks(true);
-    if (session !== scanSession || !scanning) return;
-
-    if (!detections.length) {
+async function scanLoop(){
+  if(!scanning||sent||loopBusy) return;
+  loopBusy=true;
+  try{
+    if(video.readyState<2||!video.videoWidth||!window.faceapi) return;
+    const options=new faceapi.SsdMobilenetv1Options({minConfidence:MIN_DETECTION_SCORE,maxResults:3});
+    const detections=await faceapi.detectAllFaces(video,options);
+    if(detections.length===0){
       resetStability();
-      if (videoWrap) videoWrap.classList.remove('is-ready');
       status('Looking for a clear face. Move into the oval and face the camera.');
       return;
     }
-    if (detections.length > 1) {
+    if(detections.length>1){
       resetStability();
-      if (videoWrap) videoWrap.classList.remove('is-ready');
-      status('More than one face detected. Only one employee should be in view.');
+      status('More than one face detected. Make sure only the employee being scanned is in view.');
       return;
     }
-
-    const result = detections[0];
-    const box = result.detection.box;
-    if (result.detection.score < MIN_DETECTION_SCORE) {
+    const detection=detections[0];
+    const box=detection.box;
+    if(detection.score<MIN_DETECTION_SCORE){
       resetStability();
       status('Face detection is uncertain. Move closer and face the camera.');
       return;
     }
-    if (box.width < MIN_FACE_WIDTH || box.height < MIN_FACE_HEIGHT) {
+    if(box.width<MIN_FACE_WIDTH||box.height<MIN_FACE_HEIGHT){
       resetStability();
       status('Move a little closer so your face fills more of the guide.');
       return;
     }
-
-    const position = facePositionIsValid(box);
-    if (!position.ok) {
+    const quality=assessFaceImage(box);
+    if(!quality.ok){
       resetStability();
-      if (videoWrap) videoWrap.classList.remove('is-ready');
-      status(position.message);
-      return;
-    }
-
-    const angle = estimateFaceAngle(result.landmarks);
-    if (angle !== null && angle > MAX_FACE_YAW_RATIO) {
-      resetStability();
-      if (videoWrap) videoWrap.classList.remove('is-ready');
-      status('Face the camera more directly. Avoid turning your head sideways.');
-      return;
-    }
-
-    const quality = assessFaceImage(box);
-    if (!quality.ok) {
-      resetStability();
-      if (videoWrap) videoWrap.classList.remove('is-ready');
       status(quality.message);
       return;
     }
-
-    if (!blinkCompleted) {
-      updateBlinkChallenge(result.landmarks);
-      resetStability();
-      updateBlinkPrompt();
-      return;
+    faceIsStable(box);
+    setProgress();
+    status('Face looks clear. Hold still… ('+Math.min(stableFrames,REQUIRED_STABLE_FRAMES)+'/'+REQUIRED_STABLE_FRAMES+')');
+    if(stableFrames>=REQUIRED_STABLE_FRAMES){
+      scanning=false;
+      status('Face is stable. Capturing and sending…');
+      await sendCapture(box);
     }
-
-    updateStability(box);
-    const elapsed = stableSince ? performance.now() - stableSince : 0;
-    const percent = Math.min(100, elapsed / REQUIRED_STABLE_MS * 100);
-    setProgress(percent, Math.round(percent) + '% stable');
-    if (videoWrap) videoWrap.classList.add('is-ready');
-    status('Checks passed. Hold still while the camera prepares your photo…');
-
-    if (elapsed >= REQUIRED_STABLE_MS) {
-      scanning = false;
-      status('Face verified for capture. Preparing photo…');
-      await sendCapture(box, session);
-    }
-  } catch (error) {
-    if (session === scanSession) {
-      scanning = false;
-      stopCamera(false);
-      status('Scanner error: ' + (error && error.message ? error.message : String(error)) + '. Please retry.', true);
-    }
-  } finally {
-    if (session === scanSession) {
-      loopBusy = false;
-      if (scanning && !sent) scanTimer = setTimeout(() => scanLoop(session), SCAN_INTERVAL_MS);
-    }
+  }catch(error){
+    scanning=false;
+    stop();
+    status('Automatic scan failed: '+(error.message||String(error))+'. You can retry.',true);
+  }finally{
+    loopBusy=false;
+    if(scanning&&!sent) scanTimer=setTimeout(scanLoop,SCAN_INTERVAL_MS);
   }
 }
-
-async function listCameras() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
-  const devices = await navigator.mediaDevices.enumerateDevices();
-  cameraDevices = devices.filter(device => device.kind === 'videoinput');
-  renderCameraSelector();
-  return cameraDevices;
-}
-
-function renderCameraSelector() {
-  let selector = document.getElementById('cameraSelect');
-  if (!selector) {
-    const actions = document.querySelector('.actions');
-    if (!actions) return;
-    const wrap = document.createElement('label');
-    wrap.id = 'cameraSelectWrap';
-    wrap.style.cssText = 'display:flex;flex-direction:column;gap:5px;flex:1 1 100%;margin-top:5px;color:var(--muted);font-size:11px;font-weight:700;';
-    wrap.innerHTML = '<span>CAMERA DEVICE</span><select id="cameraSelect" aria-label="Select camera" style="width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;"></select>';
-    actions.appendChild(wrap);
-    selector = document.getElementById('cameraSelect');
-    selector.addEventListener('change', () => {
-      selectedDeviceId = selector.value;
-      if (stream) restartCameraWithSelectedDevice();
+startBtn.addEventListener('click',async()=>{
+  try{
+    if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access requires HTTPS and a supported browser.');
+    if(!window.faceapi) throw new Error('Face detection library did not load. Check internet access or CDN restrictions.');
+    startBtn.disabled=true;
+    status('Requesting camera permission…');
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{
+        facingMode:'user',
+        width:{ideal:1280},
+        height:{ideal:720},
+        frameRate:{ideal:30,max:30}
+      },
+      audio:false
     });
-  }
-
-  const previous = selectedDeviceId;
-  selector.innerHTML = '';
-  cameraDevices.forEach((device, index) => {
-    const option = document.createElement('option');
-    option.value = device.deviceId;
-    option.textContent = device.label || ('Camera ' + (index + 1));
-    selector.appendChild(option);
-  });
-  if (previous && cameraDevices.some(device => device.deviceId === previous)) {
-    selector.value = previous;
-  } else if (cameraDevices[0]) {
-    selector.value = cameraDevices[0].deviceId;
-    selectedDeviceId = selector.value;
-  }
-  selector.disabled = cameraDevices.length < 2;
-}
-
-async function openCamera(deviceId) {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    throw new Error('Camera access requires HTTPS and a supported browser.');
-  }
-  const constraints = {
-    audio: false,
-    video: deviceId
-      ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } }
-      : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } }
-  };
-  try {
-    return await navigator.mediaDevices.getUserMedia(constraints);
-  } catch (error) {
-    if (deviceId && (error.name === 'OverconstrainedError' || error.name === 'NotFoundError')) {
-      return navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
-      });
-    }
-    throw error;
-  }
-}
-
-async function beginCamera() {
-  if (!window.isSecureContext) throw new Error('Camera access requires a secure HTTPS connection.');
-  startBtn.disabled = true;
-  status('Requesting camera permission…');
-  stream = await openCamera(selectedDeviceId);
-  video.srcObject = stream;
-  await video.play();
-  activeTrack = stream.getVideoTracks()[0] || null;
-  if (activeTrack && activeTrack.addEventListener) {
-    activeTrack.addEventListener('ended', () => {
-      if (scanning) {
-        stopCamera(false);
-        status('Camera disconnected. Reconnect it and start the scan again.', true);
-      }
-    }, { once: true });
-  }
-
-  status('Loading face detector…');
-  await ensureModelsLoaded();
-  await listCameras().catch(() => {});
-
-  resetStability();
-  sent = false;
-  pendingCaptureId = null;
-  blinkState = 'waiting-open';
-  blinkCompleted = false;
-  blinkStartedAt = Date.now();
-  scanSession++;
-  scanning = true;
-  stopBtn.disabled = false;
-  status('Camera ready. Look at the camera and blink once naturally.');
-  const session = scanSession;
-  scanLoop(session);
-}
-
-async function restartCameraWithSelectedDevice() {
-  const desired = selectedDeviceId;
-  stopCamera(false);
-  try {
-    await beginCameraForDevice(desired);
-  } catch (error) {
-    stopCamera(false);
-    status('Could not switch camera: ' + (error.message || String(error)), true);
-  }
-}
-
-async function beginCameraForDevice(deviceId) {
-  startBtn.disabled = true;
-  status('Switching camera…');
-  stream = await openCamera(deviceId);
-  video.srcObject = stream;
-  await video.play();
-  activeTrack = stream.getVideoTracks()[0] || null;
-  await ensureModelsLoaded();
-  resetStability();
-  sent = false;
-  blinkState = 'waiting-open';
-  blinkCompleted = false;
-  blinkStartedAt = Date.now();
-  scanSession++;
-  scanning = true;
-  stopBtn.disabled = false;
-  status('Camera ready. Look at the camera and blink once naturally.');
-  scanLoop(scanSession);
-}
-
-startBtn.addEventListener('click', async () => {
-  try {
-    await beginCamera();
-  } catch (error) {
-    stopCamera(false);
-    status('Camera unavailable: ' + (error && error.message ? error.message : String(error)) +
-      '. Check browser permission, Windows camera privacy settings and internet access.', true);
+    video.srcObject=stream;
+    await video.play();
+    status('Loading accurate face detector…');
+    await faceapi.nets.ssdMobilenetv1.loadFromUri(modelBase);
+    resetStability();
+    sent=false;
+    scanning=true;
+    stopBtn.disabled=false;
+    status('Camera ready. Center your face in the guide and hold still.');
+    scanLoop();
+  }catch(error){
+    stop();
+    status('Camera unavailable: '+(error.message||String(error))+'. Check this GitHub Pages site camera permission and Windows camera settings.',true);
   }
 });
-
-stopBtn.addEventListener('click', () => {
-  stopCamera(false);
-  resetStability();
-  blinkState = 'waiting-open';
-  blinkCompleted = false;
-  status('Camera stopped.');
-});
-
-window.addEventListener('beforeunload', () => stopCamera(false));
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && scanning) {
-    stopCamera(false);
-    status('Camera paused because this tab is no longer active. Start again when you return.');
-  }
-});
-
-if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
-  navigator.mediaDevices.addEventListener('devicechange', () => {
-    if (!stream) listCameras().catch(() => {});
-  });
-}
-
-// Theme preference: Light, Dark, or follow system. Theme choice is stored locally.
-const themeButtons = [...document.querySelectorAll('[data-theme-choice]')];
-const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(choice) {
-  const resolved = choice === 'system' ? (systemTheme.matches ? 'dark' : 'light') : choice;
-  document.documentElement.dataset.theme = resolved;
-  themeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === choice)));
-  try { localStorage.setItem('attendance-camera-theme', choice); } catch (_) {}
-}
-let savedTheme = 'system';
-try { savedTheme = localStorage.getItem('attendance-camera-theme') || 'system'; } catch (_) {}
-if (!['light', 'dark', 'system'].includes(savedTheme)) savedTheme = 'system';
-applyTheme(savedTheme);
-themeButtons.forEach(button => button.addEventListener('click', () => applyTheme(button.dataset.themeChoice)));
-if (systemTheme.addEventListener) {
-  systemTheme.addEventListener('change', () => {
-    let choice = 'system';
-    try { choice = localStorage.getItem('attendance-camera-theme') || 'system'; } catch (_) {}
-    if (choice === 'system') applyTheme('system');
-  });
-}
-
-
+stopBtn.addEventListener('click',()=>{stop();resetStability();status('Camera stopped.');});
+window.addEventListener('beforeunload',stop);
 </script>
 </body>
 </html>
